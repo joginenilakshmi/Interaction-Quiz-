@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registration and Quiz — Beautiful Interface</title>
+  <style>
+    :root{
+      --accent: #5563DE;
+      --accent-dark: #3844a5;
+      --bg1: #74ABE2;
+      --bg2: #5563DE;
+      --card: #fff;
+      --muted: #6b7280;
+      --success: #28a745;
+      --danger: #dc3545;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+      font-family: Inter, 'Segoe UI', system-ui, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      padding:20px;color:#112;
+    }
+
+    .wrap{
+      width:100%;max-width:920px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.98));
+      border-radius:14px;padding:26px;box-shadow:0 10px 30px rgba(12,20,50,0.2);
+      overflow:hidden;
+    }
+
+    .header{
+      display:flex;align-items:center;gap:16px;margin-bottom:14px;
+    }
+    .logo{
+      width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;
+      box-shadow:0 6px 18px rgba(83,96,230,0.28);
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+
+    /* Registration */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+    label{display:block;font-weight:600;color:#233; margin-bottom:6px}
+    input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #e6e9f2;background:#fbfcff}
+    input:focus,select:focus{outline:none;box-shadow:0 4px 18px rgba(85,99,222,0.12);border-color:var(--accent)}
+    .full{grid-column:1/-1}
+    .btn{background:var(--accent);color:#fff;padding:12px 16px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn:active{transform:translateY(1px)}
+
+    /* Quiz area */
+    .hidden{display:none}
+    #quizHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    #quizTitle{margin:0;font-size:18px}
+    .subtle{color:var(--muted);font-size:14px}
+
+    .progressWrap{display:flex;align-items:center;gap:12px;margin-top:12px}
+    progress{width:100%;height:14px;border-radius:10px;overflow:hidden}
+    .progressText{min-width:120px;text-align:right;color:var(--muted)}
+
+    #questions{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+
+    .question{background:#fbfcff;border-radius:12px;padding:14px;border:1px solid #eef1ff}
+    .q-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .q-title{font-weight:700;margin-bottom:8px}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .option-label{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+    .option-label:hover{background:#f2f5ff}
+    .option-label input{transform:scale(1.05)}
+
+    .nav-buttons{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+    .nav-buttons .btn{flex:1}
+    .small{padding:8px 10px;font-size:14px}
+
+    /* Result */
+    #resultContainer .score{font-size:20px;font-weight:800;color:var(--accent-dark)}
+    .review{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+    .correct{border-left:4px solid var(--success);padding-left:10px}
+    .wrong{border-left:4px solid var(--danger);padding-left:10px}
+
+    /* Responsive */
+    @media (max-width:700px){
+      .form-grid{grid-template-columns:1fr}
+      .options{grid-template-columns:1fr}
+      .progressText{display:none}
+      .header{gap:10px}
+      .logo{width:52px;height:52px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="logo">QZ</div>
+      <div>
+        <h1>Interactive Quiz</h1>
+        <p class="lead">Fast, responsive & beautiful quiz UI — works offline in a single HTML file.</p>
+      </div>
+    </div>
+
+    <!-- Registration Form -->
+    <section id="registrationForm">
+      <div style="display:flex;gap:14px;align-items:center;justify-content:space-between;">
+        <div style="min-width:0">
+          <h2 style="margin:0 0 6px 0">Register to Start</h2>
+          <div class="subtle">Enter your details and choose a topic — your progress will be saved while you take the quiz.</div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:12px;">
+        <div>
+          <label for="fullname">Full name</label>
+          <input id="fullname" type="text" placeholder="e.g. Lakshmi" />
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label for="topic">Select topic</label>
+          <select id="topic">
+            <option value="">-- Choose a topic --</option>
+            <option value="python">Python</option>
+            <option value="java">Java</option>
+            <option value="gk">General Knowledge</option>
+          </select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="startBtn" class="btn full">Start Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section id="quizContainer" class="hidden">
+      <div id="quizHeader">
+        <div>
+          <h3 id="quizTitle"></h3>
+          <div id="userInfo" class="subtle"></div>
+        </div>
+        <div style="min-width:210px;text-align:right">
+          <div class="subtle">Questions: <span id="qCount"></span></div>
+          <div class="subtle">Page <span id="pageNum"></span></div>
+        </div>
+      </div>
+
+      <div class="progressWrap">
+        <progress id="progress" max="100" value="0"></progress>
+        <div class="progressText subtle" id="progressText">0% answered</div>
+      </div>
+
+      <div id="questions"></div>
+
+      <div class="nav-buttons">
+        <button id="prevBtn" class="btn small">Previous</button>
+        <button id="nextBtn" class="btn small">Next</button>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button id="submitBtn" class="btn" style="flex:1">Submit Quiz</button>
+        <button id="cancelBtn" class="btn" style="background:#e6e9f2;color:#113;">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Result Section -->
+    <section id="resultContainer" class="hidden">
+      <h2>Quiz Result</h2>
+      <div class="score" id="scoreDisplay"></div>
+      <div class="subtle" id="scorePercent"></div>
+
+      <div class="review" id="reviewList"></div>
+
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button id="retakeBtn" class="btn">Retake Quiz</button>
+        <button id="newBtn" class="btn" style="background:#f3f4f6;color:#111;">Choose another topic</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      // ======== Data ========
+      const quizzes = {
+        python: [
+          {q:"Who developed Python?",o:["Guido van Rossum","Dennis Ritchie","James Gosling","Bjarne Stroustrup"],a:0},
+          {q:"Extension of Python file?",o:[".py",".java",".c",".txt"],a:0},
+          {q:"Keyword to define function?",o:["def","function","define","lambda"],a:0},
+          {q:"To print output?",o:["echo()","print()","printf()","display()"],a:1},
+          {q:"Comment symbol?",o:["//","#","<!-- -->",""],a:1},
+          {q:"Immutable data type?",o:["List","Set","Tuple","Dictionary"],a:2},
+          {q:"Equality operator?",o:["==","=","!=","==="],a:0},
+          {q:"Length function?",o:["len()","size()","count()","length()"],a:0},
+          {q:"Keyword for loop?",o:["for","loop","each","repeat"],a:0},
+          {q:"Keyword for condition?",o:["if","when","case","then"],a:0},
+          {q:"Exit loop keyword?",o:["break","stop","exit","end"],a:0},
+          {q:"Exception handling keyword?",o:["try-except","catch","handle","error"],a:0},
+          {q:"Keyword for class?",o:["class","define","object","create"],a:0},
+          {q:"Add element to list?",o:["append()","add()","push()","insert()"],a:0},
+          {q:"Exponentiation operator?",o:["**","^","*","exp()"],a:0},
+          {q:"Convert to string?",o:["str()","string()","toString()","chr()"],a:0},
+          {q:"Import modules keyword?",o:["import","include","use","require"],a:0},
+          {q:"Data type for mapping?",o:["Dict","List","Tuple","Set"],a:0},
+          {q:"Loop keyword?",o:["while","do","each","repeat"],a:0},
+          {q:"Return value keyword?",o:["return","exit","stop","end"],a:0}
+        ],
+        java: [
+          {q:"Who invented Java?",o:["James Gosling","Dennis Ritchie","Guido van Rossum","Ken Thompson"],a:0},
+          {q:"File extension of Java?",o:[".java",".jav",".js",".class"],a:0},
+          {q:"Main method syntax?",o:["public static void main(String[] args)","void main()","main()","public void main()"],a:0},
+          {q:"Keyword for class?",o:["class","define","create","structure"],a:0},
+          {q:"Create object keyword?",o:["new","make","object","create"],a:0},
+          {q:"Not primitive type?",o:["String","int","float","char"],a:0},
+          {q:"Comparison operator?",o:["==","=","!=","<>"],a:0},
+          {q:"Exception handling keyword?",o:["try-catch","catch-error","error","throw"],a:0},
+          {q:"Inheritance keyword?",o:["extends","inherits","super","implements"],a:0},
+          {q:"Interface keyword?",o:["interface","class","object","package"],a:0},
+          {q:"Refers to current object?",o:["this","self","own","super"],a:0},
+          {q:"Parent class keyword?",o:["super","extends","parent","base"],a:0},
+          {q:"Thread start method?",o:["start()","run()","begin()","execute()"],a:0},
+          {q:"Root class of Java?",o:["Object","Base","Root","Main"],a:0},
+          {q:"Logical AND operator?",o:["&&","AND","and","&"],a:0},
+          {q:"Exit loop keyword?",o:["break","stop","exit","end"],a:0},
+          {q:"Output statement?",o:["System.out.println()","print()","echo()","cout"],a:0},
+          {q:"Default package?",o:["java.lang","java.util","java.io","none"],a:0},
+          {q:"Allows duplicates?",o:["List","Set","Map","HashSet"],a:0},
+          {q:"Implements interface?",o:["implements","extends","inherit","include"],a:0}
+        ],
+        gk: [
+          {q:"Capital of India?",o:["Delhi","Mumbai","Kolkata","Chennai"],a:0},
+          {q:"Largest ocean?",o:["Pacific","Atlantic","Indian","Arctic"],a:0},
+          {q:"First President of India?",o:["Dr. Rajendra Prasad","Jawaharlal Nehru","Sardar Patel","Mahatma Gandhi"],a:0},
+          {q:"National bird of India?",o:["Peacock","Parrot","Sparrow","Crow"],a:0},
+          {q:"Currency of Japan?",o:["Yen","Dollar","Won","Euro"],a:0},
+          {q:"Taj Mahal located in?",o:["Agra","Delhi","Jaipur","Mumbai"],a:0},
+          {q:"Fastest land animal?",o:["Cheetah","Tiger","Lion","Horse"],a:0},
+          {q:"Largest planet?",o:["Jupiter","Earth","Saturn","Mars"],a:0},
+          {q:"National flower of India?",o:["Lotus","Rose","Lily","Sunflower"],a:0},
+          {q:"Inventor of light bulb?",o:["Thomas Edison","Newton","Tesla","Einstein"],a:0},
+          {q:"First Indian in space?",o:["Rakesh Sharma","Kalpana Chawla","Sunita Williams","Vikram Sarabhai"],a:0},
+          {q:"Which gas do plants use?",o:["CO2","O2","N2","H2"],a:0},
+          {q:"Hottest planet?",o:["Venus","Mercury","Earth","Mars"],a:0},
+          {q:"Olympic Games held every?",o:["4 years","2 years","5 years","3 years"],a:0},
+          {q:"National animal of India?",o:["Tiger","Lion","Elephant","Leopard"],a:0},
+          {q:"Smallest continent?",o:["Australia","Europe","Asia","Africa"],a:0},
+          {q:"Which organ purifies blood?",o:["Kidney","Liver","Heart","Lungs"],a:0},
+          {q:"Rainbow has how many colors?",o:["7","6","8","5"],a:0},
+          {q:"Gateway of India in?",o:["Mumbai","Delhi","Kolkata","Chennai"],a:0},
+          {q:"Father of Nation?",o:["Mahatma Gandhi","Subhas Bose","Bhagat Singh","Nehru"],a:0}
+        ]
+      };
+
+      // ======== State ========
+      let currentQuiz = [];
+      let currentPage = 0;
+      let answers = [];
+      const pageSize = 10; // questions per page
+
+      // ======== Elements ========
+      const registrationForm = document.getElementById('registrationForm');
+      const quizContainer = document.getElementById('quizContainer');
+      const resultContainer = document.getElementById('resultContainer');
+
+      const startBtn = document.getElementById('startBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const retakeBtn = document.getElementById('retakeBtn');
+      const newBtn = document.getElementById('newBtn');
+
+      const fullnameIn = document.getElementById('fullname');
+      const emailIn = document.getElementById('email');
+      const topicIn = document.getElementById('topic');
+
+      const quizTitle = document.getElementById('quizTitle');
+      const userInfo = document.getElementById('userInfo');
+      const questionsDiv = document.getElementById('questions');
+      const pageNum = document.getElementById('pageNum');
+      const qCount = document.getElementById('qCount');
+      const progress = document.getElementById('progress');
+      const progressText = document.getElementById('progressText');
+
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const scorePercent = document.getElementById('scorePercent');
+      const reviewList = document.getElementById('reviewList');
+
+      // ======== Helpers ========
+      function validateEmail(email){
+        return /\S+@\S+\.\S+/.test(email);
+      }
+
+      function showSection(section){
+        registrationForm.classList.add('hidden');
+        quizContainer.classList.add('hidden');
+        resultContainer.classList.add('hidden');
+        section.classList.remove('hidden');
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+
+      function updateProgress(){
+        const answered = answers.filter(a => a !== null && a !== undefined).length;
+        const pct = Math.round((answered / currentQuiz.length) * 100);
+        progress.value = pct;
+        progressText.innerText = pct + '% answered';
+      }
+
+      function renderPage(){
+        const totalPages = Math.ceil(currentQuiz.length / pageSize);
+        const start = currentPage * pageSize;
+        const end = Math.min(start + pageSize, currentQuiz.length);
+
+        questionsDiv.innerHTML = '';
+        for(let i=start;i<end;i++){
+          const q = currentQuiz[i];
+          const qCard = document.createElement('div'); qCard.className='question';
+
+          const qHeader = document.createElement('div'); qHeader.className='q-header';
+          const qTitle = document.createElement('div'); qTitle.className='q-title';
+          qTitle.innerHTML = `<span style="color:var(--muted);font-weight:600">Q${i+1}.</span> ${escapeHtml(q.q)}`;
+          qHeader.appendChild(qTitle);
+
+          qCard.appendChild(qHeader);
+
+          const opts = document.createElement('div'); opts.className='options';
+
+          for(let j=0;j<q.o.length;j++){
+            const label = document.createElement('label'); label.className='option-label';
+            const input = document.createElement('input');
+            input.type='radio'; input.name = 'q'+i; input.value = j; input.tabIndex = 0;
+            if(answers[i] === j) input.checked = true;
+            // update answers on change
+            input.addEventListener('change', function(){ answers[i] = j; updateProgress(); });
+
+            label.appendChild(input);
+            const span = document.createElement('span'); span.innerText = q.o[j];
+            label.appendChild(span);
+            opts.appendChild(label);
+          }
+
+          qCard.appendChild(opts);
+          questionsDiv.appendChild(qCard);
+        }
+
+        prevBtn.style.display = currentPage === 0 ? 'none' : 'inline-block';
+        nextBtn.style.display = (currentPage >= totalPages - 1) ? 'none' : 'inline-block';
+        submitBtn.style.display = (currentPage >= totalPages - 1) ? 'inline-block' : 'none';
+
+        pageNum.innerText = (currentPage + 1) + ' / ' + totalPages;
+        qCount.innerText = currentQuiz.length;
+
+        updateProgress();
+      }
+
+      function escapeHtml(str){
+        return String(str).replace(/[&<>\"]/g, function(tag) {const chars = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}; return chars[tag] || tag;});
+      }
+
+      // ======== Actions ========
+      startBtn.addEventListener('click', function(){
+        const name = fullnameIn.value.trim();
+        const email = emailIn.value.trim();
+        const topic = topicIn.value;
+        if(!name){ alert('Please enter your full name'); fullnameIn.focus(); return; }
+        if(!email || !validateEmail(email)){ alert('Please enter a valid email address'); emailIn.focus(); return; }
+        if(!topic){ alert('Please choose a topic'); topicIn.focus(); return; }
+
+        currentQuiz = quizzes[topic].slice();
+        answers = new Array(currentQuiz.length).fill(null);
+        currentPage = 0;
+
+        quizTitle.innerText = topic.toUpperCase() + ' QUIZ';
+        userInfo.innerText = name + ' • ' + email;
+
+        showSection(quizContainer);
+        renderPage();
+      });
+
+      nextBtn.addEventListener('click', function(){
+        const totalPages = Math.ceil(currentQuiz.length / pageSize);
+        if(currentPage < totalPages -1){ currentPage++; renderPage(); }
+      });
+
+      prevBtn.addEventListener('click', function(){ if(currentPage>0){ currentPage--; renderPage(); } });
+
+      cancelBtn.addEventListener('click', function(){ if(confirm('Cancel quiz and go back to registration?')){ showSection(registrationForm); } });
+
+      submitBtn.addEventListener('click', function(){
+        // ensure last answers saved (they are updated on change)
+        const unanswered = answers.reduce((acc,val,idx)=> (val===null||val===undefined)?acc+1:acc,0);
+        if(unanswered>0){
+          if(!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+        }
+
+        // calculate score
+        let score = 0;
+        currentQuiz.forEach((q,idx)=>{ if(answers[idx] === q.a) score++; });
+        const pct = Math.round((score / currentQuiz.length) * 100);
+        scoreDisplay.innerText = `Your Score: ${score} / ${currentQuiz.length}`;
+        scorePercent.innerText = `(${pct}%)`;
+
+        // build review
+        reviewList.innerHTML = '';
+        for(let i=0;i<currentQuiz.length;i++){
+          const q = currentQuiz[i];
+          const item = document.createElement('div');
+          const isCorrect = answers[i] === q.a;
+          item.className = isCorrect ? 'correct' : 'wrong';
+          const your = (answers[i] !== null && answers[i] !== undefined) ? q.o[answers[i]] : 'No answer';
+          item.innerHTML = `<div style="font-weight:700">Q${i+1}. ${escapeHtml(q.q)}</div>
+            <div style="margin-top:6px; font-size:14px">Your answer: <strong>${escapeHtml(your)}</strong></div>
+            <div style="font-size:14px">Correct answer: <strong>${escapeHtml(q.o[q.a])}</strong></div>`;
+          reviewList.appendChild(item);
+        }
+
+        showSection(resultContainer);
+      });
+
+      retakeBtn.addEventListener('click', function(){
+        // reset answers and back to first page of same quiz
+        answers = new Array(currentQuiz.length).fill(null);
+        currentPage = 0;
+        showSection(quizContainer);
+        renderPage();
+      });
+
+      newBtn.addEventListener('click', function(){
+        // back to registration
+        fullnameIn.value = '';
+        emailIn.value = '';
+        topicIn.value = '';
+        showSection(registrationForm);
+      });
+
+      // Initialize
+      showSection(registrationForm);
+
+    })();
+  </script>
+</body>
+</html>
+
+
+
